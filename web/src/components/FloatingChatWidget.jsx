@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+/* Copyright (c) 2026 Dedy Setiawan */
 import React, { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { MessageSquare, X, Send, RotateCcw, AlertTriangle, ExternalLink } from "lucide-react";

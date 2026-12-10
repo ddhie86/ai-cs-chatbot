@@ -1,5 +1,7 @@
 # AI CS Chatbot (Initial Development)
 
+Copyright (c) 2026 Dedy Setiawan. Licensed under the [MIT License](./LICENSE).
+
 Prerequisites: Go 1.24+, Node 22+, Docker, and a Gemini API key.
 
 ```

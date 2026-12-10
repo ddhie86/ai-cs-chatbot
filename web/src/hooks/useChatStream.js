@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Dedy Setiawan
 import { useState, useEffect, useCallback, useRef } from "react";
 
 const STORAGE_KEY = "customer_service_session_id";

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Dedy Setiawan
 module ai-cs-chatbot
 
 go 1.24

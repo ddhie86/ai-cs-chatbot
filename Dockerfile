@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Dedy Setiawan
 FROM golang:1.24-alpine AS build
 
 WORKDIR /src
