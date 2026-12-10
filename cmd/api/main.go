@@ -143,7 +143,7 @@ func main() {
 		Addr:        ":" + port,
 		Handler:     corsMiddleware(mux),
 		ReadTimeout: 30 * time.Second,
-		// WriteTimeout sengaja kosong agar stream SSE tidak terputus
+		// Leave WriteTimeout unset to prevent SSE streams from being interrupted.
 		IdleTimeout: 120 * time.Second,
 	}
 

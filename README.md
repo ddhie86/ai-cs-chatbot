@@ -1,24 +1,24 @@
-# AI CS Chatbot (initial development)
+# AI CS Chatbot (Initial Development)
 
-Prasyarat: Go 1.24+, Node 22+, Docker, Gemini API key.
+Prerequisites: Go 1.24+, Node 22+, Docker, and a Gemini API key.
 
 ```
-cp .env.example .env   # isi GEMINI_API_KEY dan DB_PASSWORD
+cp .env.example .env   # Set GEMINI_API_KEY and DB_PASSWORD
 go mod download
 make db && make seed && make api
-make web               # terminal lain, http://localhost:5173
+make web               # In another terminal, at http://localhost:5173
 ```
 
-Untuk menjalankan API dalam container gunakan `make api-container`. Akses API lokal tersedia pada `http://localhost:8080`.
+To run the API in a container, use `make api-container`. The local API is available at `http://localhost:8080`.
 
-## Spesifikasi dan sesi
-- Model default mengikuti spesifikasi: `gemini-2.5-flash`, `text-embedding-004` (768 dimensi), dan temperature `0.15`.
-- Browser menyimpan UUID sesi serta token akses acak terpisah. Database hanya menyimpan hash token; token wajib dikirim sebagai `Authorization: Bearer ...` untuk chat dan history.
-- Jika database sudah ada sebelum kolom token ditambahkan, jalankan migrasi `migrations/002_conversation_access_tokens.sql` pada database tersebut. Percakapan lama tanpa token perlu dimulai ulang.
-- `TRUSTED_PROXIES` menerima daftar CIDR proxy yang dipercaya, dipisahkan koma. Header `X-Forwarded-For` diabaikan jika koneksi bukan dari salah satu proxy tersebut.
-- Tes integrasi PostgreSQL/SSE dapat dijalankan pada database tes terpisah dengan `TEST_DATABASE_URL` terisi sebelum `go test ./...`.
+## Specification and sessions
+- The default models match the specification: `gemini-2.5-flash`, `text-embedding-004` (768 dimensions), and a temperature of `0.15`.
+- The browser stores a session UUID and a separate random access token. The database stores only the token hash; the token must be sent as `Authorization: Bearer ...` for chat and history requests.
+- If the database was created before the token column was added, apply `migrations/002_conversation_access_tokens.sql` to that database. Existing conversations without a token must be restarted.
+- `TRUSTED_PROXIES` accepts a comma-separated list of trusted proxy CIDRs. The `X-Forwarded-For` header is ignored unless the connection comes from one of those proxies.
+- PostgreSQL/SSE integration tests can be run against a separate test database by setting `TEST_DATABASE_URL` before running `go test ./...`.
 
-## Pekerjaan lanjutan
-- Kalibrasi threshold retrieval `0.65` dengan FAQ dan pertanyaan nyata; sapaan umum dapat memerlukan alur khusus.
-- Prompt-injection matching deterministik hanya mencakup pola umum. System instruction tetap menjadi guardrail utama dan perlu evaluasi berkala.
-- Ganti FAQ contoh pada `cmd/seeder` dengan sumber data operasional resmi sebelum deployment.
+## Follow-up work
+- Calibrate the `0.65` retrieval threshold using real FAQs and queries; general greetings may require a dedicated flow.
+- Deterministic prompt-injection matching covers only common patterns. The system instructions remain the primary safeguard and should be evaluated regularly.
+- Replace the sample FAQs in `cmd/seeder` with approved operational data before deployment.

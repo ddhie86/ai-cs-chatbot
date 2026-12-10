@@ -98,7 +98,7 @@ func (o *ChatOrchestrator) EnsureConversation(ctx context.Context, id string, to
 }
 
 func (o *ChatOrchestrator) ProcessMessage(ctx context.Context, id, msg, brand, contact string, onChunk func(string) error) (bool, error) {
-	// Riwayat diambil sebelum pesan baru disimpan agar tidak terkirim dua kali.
+	// Load history before saving the new message to avoid sending it twice.
 	history, err := o.history(ctx, id)
 	if err != nil {
 		return false, fmt.Errorf("mengambil riwayat: %w", err)
@@ -138,7 +138,7 @@ func (o *ChatOrchestrator) ProcessMessage(ctx context.Context, id, msg, brand, c
 }
 
 func (o *ChatOrchestrator) finish(ctx context.Context, id, text string) (bool, error) {
-	ctx = context.WithoutCancel(ctx) // tetap tersimpan walau klien memutus koneksi
+	ctx = context.WithoutCancel(ctx) // Keep the write alive if the client disconnects.
 	esc := strings.Contains(text, marker)
 	if err := o.save(ctx, id, "model", text, esc); err != nil {
 		return false, err
@@ -156,7 +156,7 @@ func (o *ChatOrchestrator) search(ctx context.Context, msg string) (string, erro
 	if err != nil {
 		return "", err
 	}
-	// 0.65 berasal dari spesifikasi; kalibrasi ulang untuk model embedding baru.
+	// The 0.65 threshold comes from the specification; recalibrate when changing the embedding model.
 	rows, err := o.db.Query(ctx, `SELECT title, content FROM knowledge_base
 		WHERE 1 - (embedding <=> $1) >= 0.65 ORDER BY embedding <=> $1 LIMIT 5`, pgvector.NewVector(vec))
 	if err != nil {
@@ -208,7 +208,7 @@ type Message struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// History mengembalikan pgx.ErrNoRows bila percakapan tidak ada.
+// History returns pgx.ErrNoRows if the conversation does not exist.
 func (o *ChatOrchestrator) History(ctx context.Context, id string, tokenHash []byte) (string, []Message, error) {
 	var status string
 	if err := o.db.QueryRow(ctx, `SELECT status FROM conversations WHERE id=$1::uuid AND access_token_hash=$2`, id, tokenHash).Scan(&status); err != nil {

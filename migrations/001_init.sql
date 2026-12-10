@@ -1,8 +1,8 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
--- Skrip DDL Migrasi Basis Data
+-- Database schema migration script.
 
--- 1. Tabel Sessions / Conversations
+-- 1. Sessions / conversations table.
 CREATE TABLE IF NOT EXISTS conversations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_identifier VARCHAR(100) NOT NULL,
@@ -18,7 +18,7 @@ CREATE INDEX IF NOT EXISTS idx_conversations_customer
 CREATE INDEX IF NOT EXISTS idx_conversations_status
     ON conversations (status);
 
--- 2. Tabel Message History
+-- 2. Message history table.
 CREATE TABLE IF NOT EXISTS messages (
     id BIGSERIAL PRIMARY KEY,
     conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE INDEX IF NOT EXISTS idx_messages_conversation_created
     ON messages (conversation_id, created_at ASC);
 
--- 3. Tabel Knowledge Base & HNSW Indexing
+-- 3. Knowledge base and HNSW indexing.
 CREATE TABLE IF NOT EXISTS knowledge_base (
     id BIGSERIAL PRIMARY KEY,
     category VARCHAR(50) NOT NULL,
@@ -45,8 +45,8 @@ CREATE TABLE IF NOT EXISTS knowledge_base (
 );
 
 -- HNSW Cosine Similarity Index
--- m: jumlah koneksi bidirectional per node (default 16)
--- ef_construction: ukuran list dinamis selama indexing (default 64)
+-- m: number of bidirectional connections per node (default 16).
+-- ef_construction: dynamic list size during indexing (default 64).
 CREATE INDEX IF NOT EXISTS idx_knowledge_base_embedding_hnsw
     ON knowledge_base
     USING hnsw (embedding vector_cosine_ops)

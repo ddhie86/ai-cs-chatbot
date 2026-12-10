@@ -91,7 +91,7 @@ export default function FloatingChatWidget({ brandName = "AutoCare", adminContac
             </div>
           </div>
 
-          {/* Pesan List */}
+          {/* Message list */}
           <div style={{ flex: 1, padding: 14, overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
             {messages.length === 0 && (
               <div style={{ color: "#64748b", fontSize: 13, textAlign: "center", marginTop: 40 }}>

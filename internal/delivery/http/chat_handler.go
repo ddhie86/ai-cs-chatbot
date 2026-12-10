@@ -114,7 +114,7 @@ type ChatHandler struct {
 func NewChatHandler(o ChatService, brand string, contact string, trustedProxies ...netip.Prefix) *ChatHandler {
 	return &ChatHandler{
 		orchestrator: o,
-		// Maksimal 5 token per menit dengan burst capacity 3
+		// Rate limit: 5 requests per minute, with a burst capacity of 3.
 		limiter:        NewIPRateLimiter(rate.Every(12*time.Second), 3),
 		trustedProxies: trustedProxies,
 		brandName:      brand,
@@ -182,7 +182,7 @@ func (h *ChatHandler) HandleStreamChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1. Ekstraksi IP Client & Evaluasi Rate Limiting
+	// 1. Extract the client IP and apply rate limiting.
 	ip := h.clientIP(r)
 
 	if !h.limiter.GetLimiter(ip).Allow() {
@@ -190,7 +190,7 @@ func (h *ChatHandler) HandleStreamChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2. Decode Request Body
+	// 2. Decode the request body.
 	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
 	var req ChatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Message) == "" ||
@@ -214,7 +214,7 @@ func (h *ChatHandler) HandleStreamChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Persiapkan Header Server-Sent Events (SSE)
+	// 3. Prepare the Server-Sent Events (SSE) headers.
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		http.Error(w, "Streaming tidak didukung oleh browser/koneksi Anda", http.StatusInternalServerError)
@@ -226,7 +226,7 @@ func (h *ChatHandler) HandleStreamChat(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no")
 
-	// 4. Stream Tokens ke HTTP Response Writer
+	// 4. Stream tokens to the HTTP response writer.
 	onChunkCallback := func(chunk string) error {
 		payload, err := json.Marshal(StreamEventChunk{Chunk: chunk})
 		if err != nil {
@@ -257,7 +257,7 @@ func (h *ChatHandler) HandleStreamChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 5. Kirim Event Penutup
+	// 5. Send the closing event.
 	donePayload, _ := json.Marshal(StreamEventDone{
 		Done:       true,
 		NeedsHuman: needsHuman,
